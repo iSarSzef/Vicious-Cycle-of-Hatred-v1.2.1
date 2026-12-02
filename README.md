@@ -1,1 +1,2 @@
-# B-dny-Kr-g-Nienawi-ci
+# Bledny Krag Nienawisci
+To run you simply have to open bledny_krag_nienawisci.html
