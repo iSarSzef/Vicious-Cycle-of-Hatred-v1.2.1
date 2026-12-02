@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Błędny Krąg Nienawiści — Arena PvP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;1,700&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="relative w-screen h-screen overflow-hidden bg-zinc-950">
+
+    <!-- Główny Canvas Gry -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Przyciski Szybkiego Dostępu (Prawy Dolny Róg) -->
+    <div class="fixed bottom-3 right-3 z-50 flex items-center gap-2">
+        <button id="btnFullView" onclick="Game.toggleFullArenaView()" title="Scal obraz i oddal kamerę na całe pole bitwy (klawisz V)"
+            class="px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-700 hover:border-amber-400 text-zinc-200 hover:text-white shadow-lg transition flex items-center gap-1.5 text-xs sm:text-sm font-bold cursor-pointer">
+            <span>🔭</span>
+            <span id="fullViewLabel" class="hidden sm:inline">CAŁA ARENA [V]</span>
+        </button>
+        <button id="btnMute" title="Wycisz / Włącz dźwięk (klawisz N)"
+            class="px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-700 hover:border-red-500 text-zinc-200 hover:text-white shadow-lg transition flex items-center gap-2 text-xs sm:text-sm font-bold cursor-pointer">
+            <span id="muteIcon">🔊</span>
+            <span id="muteLabel" class="hidden sm:inline">AUDIO [N]</span>
+        </button>
+    </div>
+
+    <!-- EKRAN 1: MENU GŁÓWNE -->
+    <div id="screenMainMenu" class="fixed inset-0 z-30 flex flex-col items-center justify-between p-4 sm:p-8 bg-gradient-to-b from-zinc-950/75 via-zinc-950/55 to-zinc-950/85 overflow-y-auto">
+        <!-- Górny pasek statusu -->
+        <div class="w-full max-w-5xl flex items-center justify-between text-xs sm:text-sm text-zinc-400">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-red-500/30 text-red-400 font-bold tracking-wider uppercase">
+                <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                Lokalny Multiplayer PvP • 2 Graczy
+            </div>
+            <div class="hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-zinc-300 font-semibold">
+                <span>🏟️ Arena: <strong class="text-amber-400">R = 650 px</strong></span>
+                <span>•</span>
+                <span>🔮 <strong class="text-white">18 Klas</strong></span>
+            </div>
+        </div>
+
+        <!-- Centralna sekcja tytułowa -->
+        <div class="max-w-4xl w-full text-center space-y-6 my-auto py-4">
+            <!-- Emblemat Kręgu Nienawiści -->
+            <div class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full border-2 border-dashed border-red-500/50 animate-spin-slow"></div>
+                <div class="absolute inset-2 rounded-full border-2 border-orange-500/40"></div>
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-red-600 via-orange-600 to-zinc-900 flex items-center justify-center text-3xl sm:text-4xl shadow-[0_0_35px_rgba(239,68,68,0.65)]">
+                    ⚔️
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <h1 class="font-display text-5xl sm:text-7xl md:text-8xl font-black tracking-tight text-white hatred-glow leading-none">
+                    BŁĘDNY KRĄG<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-500 to-amber-400">NIENAWIŚCI</span>
+                </h1>
+                <p class="text-zinc-300 text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed pt-2">
+                    Dynamiczna walka fizyczna 1v1 na jednym ekranie. Im więcej obrażeń otrzymujesz, tym bardziej rośnie Twoja <span class="text-red-400 font-bold">Nienawiść</span> — przyspieszasz, zadajesz potężniejsze ciosy i ładujesz moce dwa razy szybciej!
+                </p>
+            </div>
+
+            <!-- Główne przyciski akcji -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 pt-2 max-w-3xl mx-auto">
+                <button onclick="Game.goToLobby()"
+                    class="flex-1 px-8 py-5 rounded-2xl bg-gradient-to-r from-red-600 via-red-500 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-display font-black text-xl sm:text-2xl tracking-wider shadow-xl shadow-red-600/35 border border-red-400/30 transform hover:-translate-y-0.5 transition cursor-pointer animate-pulse-slow">
+                    GRAJ TERAZ
+                </button>
+                <button onclick="Game.openCatalog()"
+                    class="px-7 py-5 rounded-2xl panel-glass hover:bg-zinc-800/95 border border-zinc-700 hover:border-amber-400/60 text-zinc-100 font-display font-bold text-lg sm:text-xl tracking-wide transition cursor-pointer">
+                    KATALOG KUL (18)
+                </button>
+                <button onclick="Game.openRules()"
+                    class="px-7 py-5 rounded-2xl panel-glass hover:bg-zinc-800/95 border border-zinc-700 hover:border-zinc-500 text-zinc-200 font-display font-bold text-lg sm:text-xl tracking-wide transition cursor-pointer">
+                    ZASADY
+                </button>
+            </div>
+            <button id="btnSandbox" onclick="Game.openSandbox()"
+                class="hidden mx-auto px-6 py-3 rounded-xl bg-violet-700 hover:bg-violet-600 border border-violet-400/50 text-white font-display font-bold tracking-wide transition cursor-pointer">
+                SANDBOX
+            </button>
+
+            <!-- 3 Filary Rozgrywki -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto pt-3 text-left">
+                <div class="panel-glass p-3.5 rounded-2xl border border-zinc-800/90">
+                    <div class="text-amber-400 font-display font-bold text-sm">⚡ NIENAWIŚC ZRZERA CIĘ OD ŚRODKA</div>
+                    <div class="text-xs text-zinc-400 mt-1">Niskie HP daje +50% prędkości, +60% obrażeń i 2x szybsze skille.</div>
+                </div>
+                <div class="panel-glass p-3.5 rounded-2xl border border-zinc-800/90">
+                    <div class="text-blue-400 font-display font-bold text-sm">🖥️ SMART SPLIT-SCREEN</div>
+                    <div class="text-xs text-zinc-400 mt-1">Ekran scala się automatycznie przy starciu lub pod klawiszem [V].</div>
+                </div>
+                <div class="panel-glass p-3.5 rounded-2xl border border-zinc-800/90">
+                    <div class="text-emerald-400 font-display font-bold text-sm">🎰 RULETKA 18 KLAS</div>
+                    <div class="text-xs text-zinc-400 mt-1">Alchemicy, Strzelcy, Rycerze, Czarodzieje oraz kule wsparcia.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dolna legenda sterowania -->
+        <div class="w-full max-w-4xl panel-glass px-5 py-3 rounded-2xl border border-zinc-800/90 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs sm:text-sm text-zinc-300">
+            <span class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span>
+                <strong class="text-blue-400">GRACZ 1:</strong> Ruch <kbd class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-bold">W A S D</kbd> • Moc <kbd class="px-1.5 py-0.5 bg-zinc-800 rounded text-amber-400 font-bold">Z</kbd>
+            </span>
+            <span class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+                <strong class="text-rose-400">GRACZ 2:</strong> Ruch <kbd class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-bold">I J K L</kbd> • Moc <kbd class="px-1.5 py-0.5 bg-zinc-800 rounded text-amber-400 font-bold">M</kbd>
+            </span>
+            <span class="text-zinc-400">🔭 Cała arena: <kbd class="px-1.5 py-0.5 bg-zinc-800 rounded text-amber-400 font-bold">V</kbd></span>
+        </div>
+    </div>
+
+    <!-- MODAL: KATALOG 18 KUL -->
+    <div id="modalCatalog" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md">
+        <div class="panel-glass w-full max-w-6xl max-h-[92vh] rounded-3xl flex flex-col overflow-hidden border border-zinc-700 shadow-2xl">
+            <div class="p-4 sm:p-6 border-b border-zinc-800 flex items-center justify-between bg-zinc-900/70">
+                <div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">🔮 Katalog 18 Unikalnych Kul</h2>
+                    <p class="text-xs sm:text-sm text-zinc-400">5 kategorii wojowników • Każda kula ma unikalną broń, pasyw oraz Moc Specjalną [Z / M]</p>
+                </div>
+                <button onclick="Game.closeModals()" class="px-4 py-2 rounded-xl bg-red-600/20 hover:bg-red-600 border border-red-500/50 text-red-200 hover:text-white font-bold transition cursor-pointer">
+                    ✕ ZAMKNIJ [ESC]
+                </button>
+            </div>
+            <div id="catalogGrid" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Wypełniane dynamicznie z bazy klas kul -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ZASADY I STEROWANIE -->
+    <div id="modalRules" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md">
+        <div class="panel-glass w-full max-w-3xl max-h-[90vh] rounded-3xl p-6 sm:p-8 overflow-y-auto border border-zinc-700 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">📜 Zasady i Sterowanie</h2>
+                <button onclick="Game.closeModals()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-blue-950/40 border border-blue-800/60 rounded-2xl p-4">
+                    <h3 class="text-lg font-extrabold text-blue-400 mb-2">🔵 GRACZ 1 (Lewy Ekran)</h3>
+                    <ul class="text-sm space-y-1.5 text-zinc-300">
+                        <li><span class="font-bold text-white bg-zinc-800 px-2 py-0.5 rounded">W A S D</span> — Nawigacja w Lobby / Korekta toru lotu</li>
+                        <li><span class="font-bold text-white bg-zinc-800 px-2 py-0.5 rounded">A / D</span> — Obrót strzałki strzałowej przed startem (5s)</li>
+                        <li><span class="font-bold text-amber-400 bg-zinc-800 px-2 py-0.5 rounded">Z</span> (lub Spacja) — Zatwierdź / Losuj / <b>MOC SPECJALNA</b></li>
+                    </ul>
+                </div>
+                <div class="bg-rose-950/40 border border-rose-800/60 rounded-2xl p-4">
+                    <h3 class="text-lg font-extrabold text-rose-400 mb-2">🔴 GRACZ 2 (Prawy Ekran)</h3>
+                    <ul class="text-sm space-y-1.5 text-zinc-300">
+                        <li><span class="font-bold text-white bg-zinc-800 px-2 py-0.5 rounded">I J K L</span> — Nawigacja w Lobby / Korekta toru lotu</li>
+                        <li><span class="font-bold text-white bg-zinc-800 px-2 py-0.5 rounded">J / L</span> — Obrót strzałki strzałowej przed startem (5s)</li>
+                        <li><span class="font-bold text-amber-400 bg-zinc-800 px-2 py-0.5 rounded">M</span> (lub Enter) — Zatwierdź / Losuj / <b>MOC SPECJALNA</b></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-zinc-300 flex flex-wrap items-center justify-between gap-2">
+                <span>🎯 Broń w trakcie walki <b>automatycznie celuje we wroga</b>.</span>
+                <span>🔭 Klawisz <b class="text-amber-400 bg-zinc-800 px-2 py-0.5 rounded">V</b> — scala ekran i oddala kamerę na całe pole bitwy.</span>
+            </div>
+
+            <div class="bg-zinc-950/80 border border-red-900/50 rounded-2xl p-4 space-y-2">
+                <h3 class="text-lg font-extrabold text-red-400">🔥 Mechanika: „Błędny Krąg Nienawiści”</h3>
+                <p class="text-sm text-zinc-300">Wraz ze spadkiem Twojego HP rośnie wskaźnik Nienawiści <code class="text-amber-300">H = 1 - (HP / MaxHP)</code>:</p>
+                <div class="grid grid-cols-3 gap-2 pt-1 text-center text-xs sm:text-sm">
+                    <div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800">
+                        <div class="text-amber-400 font-black text-base">+50%</div>
+                        <div class="text-zinc-400">Prędkości lotu</div>
+                    </div>
+                    <div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800">
+                        <div class="text-red-400 font-black text-base">+60%</div>
+                        <div class="text-zinc-400">Zadawanych obrażeń</div>
+                    </div>
+                    <div class="bg-zinc-900 p-2.5 rounded-xl border border-zinc-800">
+                        <div class="text-emerald-400 font-black text-base">2x SZYBCIEJ</div>
+                        <div class="text-zinc-400">Odnowienie mocy</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EKRAN 2: LOBBY_SETUP (Split-Screen) -->
+    <div id="screenLobby" class="fixed inset-0 z-30 hidden flex-col bg-zinc-950">
+        <!-- Górny pasek lobby -->
+        <div class="h-16 px-4 sm:px-6 bg-zinc-900/95 border-b border-zinc-800 flex items-center justify-between shrink-0">
+            <button onclick="Game.backToMenu()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs sm:text-sm font-bold text-zinc-200 transition cursor-pointer">
+                ← MENU GŁÓWNE
+            </button>
+            <div class="text-center">
+                <div id="lobbyTitle" class="font-display font-black text-base sm:text-xl tracking-wider text-white">
+                    WYBÓR POSTACI I GOTOWOŚĆ
+                </div>
+                <div id="lobbySubtitle" class="text-[11px] sm:text-xs text-zinc-400">
+                    Wpisz nick, wylosuj kulę i zatwierdź <span class="text-emerald-400 font-bold">GOTOWY</span> po obu stronach
+                </div>
+            </div>
+            <button id="btnForceStart" onclick="Game.startCountdown()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs sm:text-sm font-black shadow-lg shadow-emerald-500/30 hidden cursor-pointer">
+                START WALKI ▶
+            </button>
+        </div>
+
+        <!-- Podział 50% / 50% z centralnym emblematem VS -->
+        <div class="relative flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 p-3 sm:p-4 bg-zinc-950 overflow-y-auto md:overflow-hidden">
+            <!-- Lewy panel: Gracz 1 -->
+            <div id="lobbyPanel0" class="p-4 sm:p-6 flex flex-col justify-between bg-gradient-to-br from-blue-950/35 via-zinc-900/95 to-zinc-950 border-4 border-blue-500/30 rounded-2xl transition-all overflow-y-auto">
+                <!-- Generowane dynamicznie -->
+            </div>
+
+            <!-- Centralny badge VS na linii podziału -->
+            <div class="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-14 h-14 rounded-full bg-zinc-950 border-2 border-red-500/70 shadow-[0_0_25px_rgba(239,68,68,0.5)] items-center justify-center font-display font-black text-lg text-amber-400 pointer-events-none">
+                VS
+            </div>
+
+            <!-- Prawy panel: Gracz 2 -->
+            <div id="lobbyPanel1" class="p-4 sm:p-6 flex flex-col justify-between bg-gradient-to-bl from-rose-950/35 via-zinc-900/95 to-zinc-950 border-4 border-rose-500/30 rounded-2xl transition-all overflow-y-auto">
+                <!-- Generowane dynamicznie -->
+            </div>
+        </div>
+    </div>
+
+    <!-- EKRAN 5: GAME_OVER -->
+    <div id="screenGameOver" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="panel-glass max-w-xl w-full rounded-3xl p-6 sm:p-10 text-center space-y-6 border-2 border-amber-500/50 shadow-2xl">
+            <div class="text-5xl sm:text-6xl">👑</div>
+            <div>
+                <div class="text-xs sm:text-sm font-bold uppercase tracking-widest text-amber-400">ZWYCIĘZCA ARENY</div>
+                <h2 id="winnerNameDisplay" class="font-display text-3xl sm:text-5xl font-black text-white mt-1 hatred-glow">GRACZ 1</h2>
+                <p id="winnerClassDisplay" class="text-sm sm:text-base text-zinc-300 mt-1">Klasa Kuli</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 bg-zinc-900/90 p-4 rounded-2xl border border-zinc-800 text-sm">
+                <div class="p-2 rounded-xl bg-blue-950/30 border border-blue-900/50">
+                    <div id="statP1Name" class="font-bold text-blue-400 truncate">Gracz 1</div>
+                    <div class="text-zinc-400 text-xs mt-1">Zadane obrażenia:</div>
+                    <div id="statP1Dmg" class="font-display font-black text-xl text-white">0</div>
+                </div>
+                <div class="p-2 rounded-xl bg-rose-950/30 border border-rose-900/50">
+                    <div id="statP2Name" class="font-bold text-rose-400 truncate">Gracz 2</div>
+                    <div class="text-zinc-400 text-xs mt-1">Zadane obrażenia:</div>
+                    <div id="statP2Dmg" class="font-display font-black text-xl text-white">0</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                <button onclick="Game.rematch()"
+                    class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-display font-bold text-lg shadow-lg cursor-pointer">
+                    🔄 REWANŻ (NOWE LOSOWANIE)
+                </button>
+                <button onclick="Game.backToMenu()"
+                    class="px-6 py-3.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200 font-display font-bold text-lg cursor-pointer">
+                    🏠 POWRÓT DO MENU
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="audio.js"></script>
+    <script src="orb-classes.js"></script>
+    <script src="orb-visuals.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
